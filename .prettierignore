@@ -1,0 +1,8 @@
+package-lock.json
+backend/drizzle
+docs/test-report.md
+prompts
+coverage
+dist
+.data
+test-results

@@ -16,7 +16,9 @@
     "lint": "eslint .",
     "setup": "npm run db:seed -w backend",
     "test:e2e": "playwright test --project=journeys",
-    "screenshots": "playwright test --project=screenshots"
+    "screenshots": "playwright test --project=screenshots",
+    "test:report": "node scripts/test-report.mjs",
+    "format": "prettier --write ."
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
