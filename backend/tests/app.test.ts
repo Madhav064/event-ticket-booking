@@ -36,6 +36,49 @@ describe('application shell', () => {
     });
   });
 
+  it.each([
+    {
+      problem: 'a body over the size limit',
+      path: '/api/auth/login',
+      type: 'application/json',
+      body: JSON.stringify({ email: 'a'.repeat(200_000) }),
+      expected: { status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
+    },
+    {
+      problem: 'an encoding the server cannot read',
+      path: '/api/auth/login',
+      type: 'application/json; charset=utf-99',
+      body: '{}',
+      expected: {
+        status: 415,
+        code: 'UNSUPPORTED_MEDIA_TYPE',
+        message: 'Request body must be JSON in UTF-8',
+      },
+    },
+    {
+      problem: 'a URL that cannot be decoded',
+      path: '/api/bookings/%E0%A4%A/cancel',
+      type: 'application/json',
+      body: '{}',
+      expected: { status: 400, code: 'BAD_REQUEST', message: 'The request could not be read' },
+    },
+  ])('blames the request, not the server, for $problem', async ({ path, type, body, expected }) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { token } = await context.signUp('Ada');
+
+    const response = await request(context.app)
+      .post(path)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', type)
+      .send(body);
+
+    const { status, code, message } = expected;
+    expect(response.status).toBe(status);
+    expect(response.body).toEqual({ error: { code, message } });
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it('logs unexpected failures but tells the caller nothing about them', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const failure = new Error('connection to 10.0.0.5 refused');

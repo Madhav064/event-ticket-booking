@@ -127,6 +127,7 @@ describe('reading events', () => {
         'from',
       ],
       ['a repeated filter', 'name=a&name=b', 'name'],
+      ['text the database cannot compare', 'venue=%00', 'venue'],
     ])('rejects %s', async (_case, query, field) => {
       const response = await get(`/api/events/search?${query}`);
 

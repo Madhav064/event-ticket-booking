@@ -55,6 +55,7 @@ describe('POST /api/auth/register', () => {
   it.each([
     ['a missing name', { ...ada, name: undefined }, 'name'],
     ['a blank name', { ...ada, name: '   ' }, 'name'],
+    ['a name the database cannot store', { ...ada, name: 'Ada\u0000' }, 'name'],
     ['an invalid email', { ...ada, email: 'not-an-email' }, 'email'],
     ['a short password', { ...ada, password: 'short' }, 'password'],
     ['a password longer than bcrypt can hash', { ...ada, password: 'x'.repeat(73) }, 'password'],

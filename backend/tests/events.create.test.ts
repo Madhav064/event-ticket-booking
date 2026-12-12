@@ -53,6 +53,7 @@ describe('POST /api/events', () => {
     ['no code', { code: undefined }, 'code'],
     ['a code with spaces', { code: 'ROCK 01' }, 'code'],
     ['a blank name', { name: ' ' }, 'name'],
+    ['a name the database cannot store', { name: 'Rock\u0000Night' }, 'name'],
     ['no venue', { venue: undefined }, 'venue'],
     ['an unknown category', { category: 'wrestling' }, 'category'],
     ['a date that is not a date', { startsAt: 'tomorrow' }, 'startsAt'],
