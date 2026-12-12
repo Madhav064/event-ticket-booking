@@ -52,11 +52,11 @@ export class EventRepository {
     return event;
   }
 
-  /** Adds in SQL instead of read-then-write, so simultaneous changes all count. */
-  async addSeats(id: string, seats: number): Promise<Event | undefined> {
+  /** Adds (or, for a negative change, removes) seats. Done in SQL instead of read-then-write, so simultaneous changes all count. */
+  async adjustSeats(id: string, change: number): Promise<Event | undefined> {
     const [event] = await this.db
       .update(events)
-      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${seats}` })
+      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${change}` })
       .where(eq(events.id, id))
       .returning();
     return event;

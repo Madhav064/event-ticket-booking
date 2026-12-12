@@ -28,7 +28,7 @@ export class BookingService {
         throw new ConflictError('NOT_ENOUGH_SEATS', describeSeatsLeft(event.seatsAvailable));
       }
 
-      const updatedEvent = await events.addSeats(event.id, -tickets);
+      const updatedEvent = await events.adjustSeats(event.id, -tickets);
       const booking = await bookings.create({
         userId,
         eventId: event.id,

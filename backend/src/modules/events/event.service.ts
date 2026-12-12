@@ -40,7 +40,7 @@ export class EventService {
   }
 
   async addSeats(id: string, seats: number): Promise<Event> {
-    return assertFound(await this.events.addSeats(id, seats));
+    return assertFound(await this.events.adjustSeats(id, seats));
   }
 
   async delete(id: string): Promise<void> {
