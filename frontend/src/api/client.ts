@@ -1,5 +1,5 @@
 import { ApiError } from './api-error';
-import type { Credentials, EventItem, Registration, Session } from './types';
+import type { Booking, Credentials, EventItem, Registration, Session } from './types';
 
 interface ClientOptions {
   token?: string;
@@ -32,6 +32,8 @@ export function createApiClient({ token, onSessionEnded }: ClientOptions) {
     login: (credentials: Credentials) => send<Session>('POST', '/auth/login', credentials),
     register: (registration: Registration) => send<Session>('POST', '/auth/register', registration),
     listUpcomingEvents: () => send<EventItem[]>('GET', '/events'),
+    bookTickets: (eventId: string, tickets: number) =>
+      send<Booking>('POST', `/events/${eventId}/book`, { tickets }),
   };
 }
 
