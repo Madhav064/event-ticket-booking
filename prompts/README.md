@@ -9,10 +9,12 @@ has one JSON record per line, in order. Records of type `user` and `assistant` h
 the commands the agent ran and their output. The other types are the app's internal bookkeeping.
 
 **Redactions.** No record was removed, summarised or reworded. These values were replaced with a
-`[redacted…]`, `[user]`, `[other-project]` or `[connected-service]` marker:
+`[redacted…]`, `[user]`, `[other-project]`, `[teammate]` or `[connected-service]` marker:
 
 - passwords, tokens and account ids
 - my email address and the user name in local file paths
 - names of my unrelated projects and connected accounts, including the app's setup text that lists them
+- private code, teammates' names and security details of another project I share with a team. I asked about it in this
+  session for a different question on the application form
 
 The export was made just before the commit that added it, so it ends there.
