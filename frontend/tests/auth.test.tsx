@@ -103,6 +103,61 @@ describe('signing in and out', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Your session has ended. Log in again.');
   });
 
+  describe('opening a link while logged out', () => {
+    const fillInLogin = async (user: ReturnType<typeof renderApp>) => {
+      await user.type(await screen.findByLabelText('Email'), 'asha@example.com');
+      await user.type(screen.getByLabelText('Password'), 'secret-password');
+      await user.click(screen.getByRole('button', { name: 'Log in' }));
+    };
+
+    beforeEach(() => {
+      server.use(
+        http.post('/api/auth/login', () => HttpResponse.json(userSession)),
+        http.post('/api/auth/register', () => HttpResponse.json(userSession, { status: 201 })),
+        http.get('/api/bookings/me', () => HttpResponse.json([])),
+        http.get('/api/events/search', () => HttpResponse.json([makeEvent()])),
+      );
+    });
+
+    it('continues to that page after logging in', async () => {
+      const user = renderApp('/bookings');
+
+      await fillInLogin(user);
+
+      expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeVisible();
+    });
+
+    it('keeps the filters of a shared search', async () => {
+      const user = renderApp('/?name=monsoon&category=concert');
+
+      await fillInLogin(user);
+
+      expect(await screen.findByLabelText('Event name')).toHaveValue('monsoon');
+      expect(screen.getByRole('radio', { name: 'Concert' })).toBeChecked();
+    });
+
+    it('continues to that page after registering instead', async () => {
+      const user = renderApp('/bookings');
+
+      await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+      await user.type(screen.getByLabelText('Name'), 'Asha Verma');
+      await user.type(screen.getByLabelText('Email'), 'asha@example.com');
+      await user.type(screen.getByLabelText('Password'), 'secret-password');
+      await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+      expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeVisible();
+    });
+
+    it('starts at the events after someone chose to log out', async () => {
+      const user = renderApp('/bookings', userSession);
+
+      await user.click(await screen.findByRole('button', { name: 'Log out' }));
+      await fillInLogin(user);
+
+      expect(await screen.findByText('Monsoon Static')).toBeVisible();
+    });
+  });
+
   it('shows the box office to admins only', async () => {
     renderApp('/', adminSession);
 
