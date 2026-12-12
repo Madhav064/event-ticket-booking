@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { RequireAdmin, RequireUser, RequireVisitor } from './auth/guards';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
+import { BookingsPage } from './bookings/BookingsPage';
 import { Layout } from './components/Layout';
 import { EventsPage } from './events/EventsPage';
 
@@ -35,6 +36,7 @@ export function App() {
           <Route element={<RequireUser />}>
             <Route element={<Layout />}>
               <Route index element={<EventsPage />} />
+              <Route path="/bookings" element={<BookingsPage />} />
               <Route element={<RequireAdmin />}>
                 <Route path="/admin" element={null} />
               </Route>

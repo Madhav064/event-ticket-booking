@@ -36,6 +36,8 @@ export function createApiClient({ token, onSessionEnded }: ClientOptions) {
       send<EventItem[]>('GET', `/events/search?${new URLSearchParams(search)}`),
     bookTickets: (eventId: string, tickets: number) =>
       send<Booking>('POST', `/events/${eventId}/book`, { tickets }),
+    listMyBookings: () => send<Booking[]>('GET', '/bookings/me'),
+    cancelBooking: (bookingId: string) => send<Booking>('POST', `/bookings/${bookingId}/cancel`),
   };
 }
 

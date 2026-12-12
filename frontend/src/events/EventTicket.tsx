@@ -2,7 +2,8 @@ import { useId } from 'react';
 import type { EventItem } from '../api/types';
 import { Button } from '../components/Button';
 import { Ticket } from '../components/Ticket';
-import { formatDate, formatPrice, formatTime, seatsLabel } from '../lib/format';
+import { formatPrice, seatsLabel } from '../lib/format';
+import { EventSummary } from './EventSummary';
 import { CATEGORY_STYLES, hasStarted, isBookable } from './event-rules';
 
 interface EventTicketProps {
@@ -13,7 +14,7 @@ interface EventTicketProps {
 
 export function EventTicket({ event, now, onBook }: EventTicketProps) {
   const nameId = useId();
-  const { label, stock } = CATEGORY_STYLES[event.category];
+  const { stock } = CATEGORY_STYLES[event.category];
   const bookable = isBookable(event, now);
 
   return (
@@ -42,36 +43,7 @@ export function EventTicket({ event, now, onBook }: EventTicketProps) {
         </div>
       }
     >
-      <EventSummary event={event} label={label} nameId={nameId} />
+      <EventSummary event={event} nameId={nameId} />
     </Ticket>
-  );
-}
-
-interface EventSummaryProps {
-  event: EventItem;
-  label: string;
-  nameId: string;
-}
-
-/** The main part of a ticket. Booked tickets show it too. */
-export function EventSummary({ event, label, nameId }: EventSummaryProps) {
-  return (
-    <div className="flex h-full flex-col gap-3">
-      <p className="text-sm font-bold">{label}</p>
-      <h2
-        id={nameId}
-        className="font-display text-4xl leading-[0.95] font-black text-balance uppercase sm:text-6xl"
-      >
-        {event.name}
-      </h2>
-      <div className="mt-auto">
-        <p className="font-bold">
-          <time dateTime={event.startsAt}>
-            <span>{formatDate(event.startsAt)}</span>, <span>{formatTime(event.startsAt)}</span>
-          </time>
-        </p>
-        <p>{event.venue}</p>
-      </div>
-    </div>
   );
 }
