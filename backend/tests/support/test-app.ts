@@ -19,7 +19,7 @@ export function setupTestApp(): TestContext {
   beforeAll(async () => {
     connection = connect(process.env.TEST_DATABASE_URL ?? 'memory://');
     await connection.migrate();
-    context.app = createApp({ db: connection.db });
+    context.app = createApp({ db: connection.db, jwtSecret: 'test-secret' });
   });
 
   beforeEach(async () => {

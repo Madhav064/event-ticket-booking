@@ -1,19 +1,19 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
+import { setupTestApp } from './support/test-app.js';
 
 describe('application shell', () => {
-  const app = createApp();
+  const context = setupTestApp();
 
   it('reports that it is healthy', async () => {
-    const response = await request(app).get('/api/health');
+    const response = await request(context.app).get('/api/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('answers unknown API routes with the standard JSON error shape', async () => {
-    const response = await request(app).get('/api/nope');
+    const response = await request(context.app).get('/api/nope');
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({
@@ -22,7 +22,7 @@ describe('application shell', () => {
   });
 
   it('rejects malformed JSON with a clear 400 rather than a stack trace', async () => {
-    const response = await request(app)
+    const response = await request(context.app)
       .post('/api/auth/register')
       .set('Content-Type', 'application/json')
       .send('{"email": ');

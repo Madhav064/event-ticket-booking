@@ -30,7 +30,9 @@ const MIGRATIONS = { migrationsFolder: fileURLToPath(new URL('../../drizzle', im
  *   `memory://` is used by the tests only.
  */
 export function connect(databaseUrl: string): DatabaseConnection {
-  return /^postgres(ql)?:\/\//.test(databaseUrl) ? connectToServer(databaseUrl) : openEmbedded(databaseUrl);
+  return /^postgres(ql)?:\/\//.test(databaseUrl)
+    ? connectToServer(databaseUrl)
+    : openEmbedded(databaseUrl);
 }
 
 function connectToServer(connectionString: string): DatabaseConnection {
