@@ -10,7 +10,7 @@ export function Layout() {
   return (
     <>
       <header className="bg-ink text-white [&_:focus-visible]:outline-comedy">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3">
           <NavLink to="/" className="font-display text-4xl leading-none font-black uppercase">
             Matinee
           </NavLink>
@@ -32,7 +32,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>
     </>

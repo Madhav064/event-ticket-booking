@@ -60,7 +60,7 @@ export function EventSummary({ event, label, nameId }: EventSummaryProps) {
       <p className="text-sm font-bold">{label}</p>
       <h2
         id={nameId}
-        className="font-display text-4xl leading-[0.95] font-black text-balance uppercase sm:text-5xl"
+        className="font-display text-4xl leading-[0.95] font-black text-balance uppercase sm:text-6xl"
       >
         {event.name}
       </h2>
