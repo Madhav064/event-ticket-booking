@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { eventCategory } from '../../db/schema.js';
 import { toPaise } from '../../shared/money.js';
+import { text } from '../../shared/validation.js';
 
 const MAX_PRICE_IN_RUPEES = 1_000_000;
 const MAX_SEATS = 1_000_000;
 
 const requiredText = (label: string, maxLength: number) =>
-  z
-    .string(`${label} is required`)
+  text(label, `${label} is required`)
     .trim()
     .min(1, `${label} is required`)
     .max(maxLength, `${label} is too long`);
@@ -90,8 +90,8 @@ const priceFilter = (label: string) =>
 
 export const searchEventsSchema = z
   .object({
-    name: optionalFilter(z.string('Name can only be given once').trim()),
-    venue: optionalFilter(z.string('Venue can only be given once').trim()),
+    name: optionalFilter(text('Name', 'Name can only be given once').trim()),
+    venue: optionalFilter(text('Venue', 'Venue can only be given once').trim()),
     category: optionalFilter(category),
     from: optionalFilter(moment('Start of the date range')),
     to: optionalFilter(moment('End of the date range')),

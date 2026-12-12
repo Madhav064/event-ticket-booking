@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { text } from '../../shared/validation.js';
 
 // bcrypt silently ignores everything after 72 bytes, so longer input is refused.
 const MAX_PASSWORD_BYTES = 72;
@@ -10,7 +11,10 @@ const email = z
   .pipe(z.email('Enter a valid email address'));
 
 export const registerSchema = z.object({
-  name: z.string('Name is required').trim().min(1, 'Name is required').max(100, 'Name is too long'),
+  name: text('Name', 'Name is required')
+    .trim()
+    .min(1, 'Name is required')
+    .max(100, 'Name is too long'),
   email,
   password: z
     .string('Password is required')
