@@ -8,6 +8,7 @@ import { Field } from '../components/Field';
 import { readForm } from '../lib/read-form';
 import { AuthCard } from './AuthCard';
 import { useAuth } from './auth-context';
+import { DemoLogins } from './DemoLogins';
 
 export function LoginPage() {
   const { api, logIn, endedBy } = useAuth();
@@ -43,6 +44,9 @@ export function LoginPage() {
           </Link>
         </p>
       </form>
+      {import.meta.env.VITE_DEMO_LOGINS === 'true' && (
+        <DemoLogins disabled={login.isPending} onChoose={login.mutate} />
+      )}
     </AuthCard>
   );
 }
