@@ -1,5 +1,6 @@
+import bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupTestApp } from './support/test-app.js';
 
 const ada = { name: 'Ada Lovelace', email: 'ada@example.com', password: 'analytical-engine' };
@@ -39,6 +40,17 @@ describe('POST /api/auth/login', () => {
     });
     expect(unknownEmail.status).toBe(401);
     expect(unknownEmail.body).toEqual(wrongPassword.body);
+  });
+
+  it('works as hard for an unknown email, so timing reveals nothing', async () => {
+    const compare = vi.spyOn(bcrypt, 'compare');
+
+    await login({ email: ada.email, password: 'difference-engine' });
+    await login({ email: 'nobody@example.com', password: 'difference-engine' });
+
+    const rounds = compare.mock.calls.map(([, hash]) => bcrypt.getRounds(hash));
+    expect(rounds).toEqual([10, 10]);
+    compare.mockRestore();
   });
 
   it('rejects a request without credentials', async () => {
