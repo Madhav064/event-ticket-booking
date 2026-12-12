@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/big-shoulders';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/martian-mono';
+
+@theme {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
+
+  /* The counter the tickets lie on, and the ink they are printed with. */
+  --color-counter: #dfe3ea;
+  --color-ink: #17161d;
+  --color-alert: #b3122e;
+
+  /* One ticket stock per category. All take ink text at 6:1 contrast or better. */
+  --color-concert: #ff7d9f;
+  --color-conference: #7fb2ff;
+  --color-sports: #52cf8a;
+  --color-theatre: #ff9a5c;
+  --color-comedy: #ffcf33;
+  --color-void: #c3c8d1;
+}
+
+@layer base {
+  body {
+    @apply bg-counter text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
