@@ -8,7 +8,7 @@ describe('loadConfig', () => {
 
   it('reads settings from the environment', () => {
     const env = {
-      PORT: '8080',
+      API_PORT: '8080',
       DATABASE_URL: 'postgres://db/matinee',
       JWT_SECRET: 'a-long-enough-secret-for-production-use',
     };

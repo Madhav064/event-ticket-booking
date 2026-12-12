@@ -6,7 +6,7 @@ const DEVELOPMENT_DEFAULTS = {
 };
 
 const environment = z.object({
-  PORT: z.coerce.number().int().default(4000),
+  API_PORT: z.coerce.number().int().default(4000),
   DATABASE_URL: z.string('DATABASE_URL is required').min(1, 'DATABASE_URL is required'),
   JWT_SECRET: z
     .string('JWT_SECRET is required')
@@ -25,6 +25,6 @@ export interface Config {
  */
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const defaults = env.NODE_ENV === 'production' ? {} : DEVELOPMENT_DEFAULTS;
-  const { PORT, DATABASE_URL, JWT_SECRET } = environment.parse({ ...defaults, ...env });
-  return { port: PORT, databaseUrl: DATABASE_URL, jwtSecret: JWT_SECRET };
+  const { API_PORT, DATABASE_URL, JWT_SECRET } = environment.parse({ ...defaults, ...env });
+  return { port: API_PORT, databaseUrl: DATABASE_URL, jwtSecret: JWT_SECRET };
 }

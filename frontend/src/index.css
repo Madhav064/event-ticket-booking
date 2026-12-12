@@ -44,7 +44,7 @@
  */
 @layer components {
   .ticket {
-    --notch: 0.7rem;
+    --notch: 0.8rem;
     display: flex;
     flex-direction: column;
     filter: drop-shadow(0 1px 0 rgb(23 22 29 / 0.25));

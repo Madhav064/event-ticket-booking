@@ -12,9 +12,11 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
         as="div"
         stock="bg-comedy"
         stub={
-          <p className="flex h-full items-center justify-center font-display text-4xl leading-none font-black uppercase sm:rotate-180 sm:text-7xl sm:[writing-mode:vertical-rl]">
-            Admit one
-          </p>
+          <div className="grid h-full place-items-center">
+            <p className="font-display text-4xl leading-none font-black uppercase sm:rotate-180 sm:text-7xl sm:[writing-mode:vertical-rl]">
+              Admit one
+            </p>
+          </div>
         }
       >
         <h1 className="mb-5 text-2xl font-bold">{title}</h1>
