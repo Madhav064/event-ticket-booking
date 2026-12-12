@@ -7,7 +7,8 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { UserRepository } from './modules/auth/user.repository.js';
-import { bookTicketsRoute } from './modules/bookings/booking.routes.js';
+import { BookingRepository } from './modules/bookings/booking.repository.js';
+import { bookingRoutes, bookTicketsRoute } from './modules/bookings/booking.routes.js';
 import { BookingService } from './modules/bookings/booking.service.js';
 import { EventRepository } from './modules/events/event.repository.js';
 import { eventRoutes } from './modules/events/event.routes.js';
@@ -26,8 +27,9 @@ export function createApp({ db, jwtSecret, now = systemClock }: AppDependencies)
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(new UserRepository(db), tokens);
 
-  const events = new EventService(new EventRepository(db), now);
-  const bookings = new BookingService(transactionsOn(db), now);
+  const inTransaction = transactionsOn(db);
+  const events = new EventService(new EventRepository(db), inTransaction, now);
+  const bookings = new BookingService(new BookingRepository(db), inTransaction, now);
 
   const app = express();
 
@@ -39,6 +41,7 @@ export function createApp({ db, jwtSecret, now = systemClock }: AppDependencies)
   });
   app.use('/api/auth', authRoutes(auth));
   app.use('/api/events', authenticate(tokens), eventRoutes(events), bookTicketsRoute(bookings));
+  app.use('/api/bookings', authenticate(tokens), bookingRoutes(bookings));
 
   app.use(unknownRoute);
   app.use(errorHandler);

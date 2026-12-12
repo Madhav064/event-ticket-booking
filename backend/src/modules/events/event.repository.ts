@@ -1,10 +1,10 @@
-import { and, asc, eq, gt, gte, ilike, lte, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, ilike, isNull, lte, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { events, type Event, type EventCategory } from '../../db/schema.js';
 import { ConflictError } from '../../shared/errors.js';
 
-export type NewEvent = Omit<Event, 'id' | 'createdAt'>;
+export type NewEvent = Omit<Event, 'id' | 'createdAt' | 'deletedAt'>;
 export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable'>>;
 
 export interface EventFilters {
@@ -17,6 +17,7 @@ export interface EventFilters {
   maxPriceInPaise?: number;
 }
 
+/** Reads and writes events. Deleted events are invisible to every method here. */
 export class EventRepository {
   constructor(private readonly db: Database) {}
 
@@ -30,7 +31,7 @@ export class EventRepository {
   }
 
   findById(id: string): Promise<Event | undefined> {
-    return this.db.query.events.findFirst({ where: eq(events.id, id) });
+    return this.db.query.events.findFirst({ where: existing(id) });
   }
 
   /**
@@ -38,7 +39,7 @@ export class EventRepository {
    * booking, cancelling or adding seats waits, then sees the latest numbers.
    */
   async findByIdForUpdate(id: string): Promise<Event | undefined> {
-    const [event] = await this.db.select().from(events).where(eq(events.id, id)).for('update');
+    const [event] = await this.db.select().from(events).where(existing(id)).for('update');
     return event;
   }
 
@@ -46,7 +47,7 @@ export class EventRepository {
     const [event] = await this.db
       .update(events)
       .set(changes)
-      .where(eq(events.id, id))
+      .where(existing(id))
       .returning()
       .catch(explainTakenCode(changes.code));
     return event;
@@ -60,14 +61,13 @@ export class EventRepository {
     const [event] = await this.db
       .update(events)
       .set({ seatsAvailable: sql`${events.seatsAvailable} + ${change}` })
-      .where(eq(events.id, id))
+      .where(existing(id))
       .returning();
     return event;
   }
 
-  async delete(id: string): Promise<boolean> {
-    const deleted = await this.db.delete(events).where(eq(events.id, id)).returning();
-    return deleted.length > 0;
+  async delete(id: string, deletedAt: Date): Promise<void> {
+    await this.db.update(events).set({ deletedAt }).where(existing(id));
   }
 
   findStartingAfter(moment: Date): Promise<Event[]> {
@@ -93,10 +93,12 @@ export class EventRepository {
     return this.db
       .select()
       .from(events)
-      .where(condition)
+      .where(and(isNull(events.deletedAt), condition))
       .orderBy(asc(events.startsAt), asc(events.code));
   }
 }
+
+const existing = (id: string) => and(eq(events.id, id), isNull(events.deletedAt));
 
 /** Turns the unique index's complaint into an error the client can act on. */
 const explainTakenCode =

@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
   check,
@@ -49,9 +49,13 @@ export const events = pgTable(
     priceInPaise: integer('price_in_paise').notNull(),
     seatsAvailable: integer('seats_available').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    // Deleted events stay stored because past bookings still refer to them.
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('events_code_unique').on(table.code),
+    uniqueIndex('events_code_unique')
+      .on(table.code)
+      .where(sql`${table.deletedAt} is null`),
     // Last line of defence: even a buggy query cannot oversell an event.
     check('events_seats_not_negative', sql`${table.seatsAvailable} >= 0`),
     check('events_price_not_negative', sql`${table.priceInPaise} >= 0`),
@@ -82,6 +86,10 @@ export const bookings = pgTable(
     check('bookings_tickets_positive', sql`${table.tickets} > 0`),
   ],
 );
+
+export const bookingRelations = relations(bookings, ({ one }) => ({
+  event: one(events, { fields: [bookings.eventId], references: [events.id] }),
+}));
 
 export type User = typeof users.$inferSelect;
 export type UserRole = User['role'];

@@ -18,3 +18,19 @@ export function bookTicketsRoute(bookings: BookingService): Router {
 
   return router;
 }
+
+export function bookingRoutes(bookings: BookingService): Router {
+  const router = Router();
+
+  router.get('/me', async (req, res) => {
+    const own = await bookings.listForUser(currentUser(req).userId);
+    res.json(own.map(toBookingView));
+  });
+
+  router.post('/:id/cancel', async (req, res) => {
+    const booking = await bookings.cancel(currentUser(req).userId, parseId(req.params));
+    res.json(toBookingView(booking));
+  });
+
+  return router;
+}

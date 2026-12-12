@@ -1,6 +1,7 @@
 import type { Event } from '../../db/schema.js';
+import type { InTransaction } from '../../db/transactions.js';
 import type { Clock } from '../../shared/clock.js';
-import { NotFoundError, ValidationError } from '../../shared/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors.js';
 import { toPaise } from '../../shared/money.js';
 import type { EventRepository } from './event.repository.js';
 import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from './event.schemas.js';
@@ -8,6 +9,7 @@ import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from './ev
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly inTransaction: InTransaction,
     private readonly now: Clock,
   ) {}
 
@@ -43,8 +45,23 @@ export class EventService {
     return assertFound(await this.events.adjustSeats(id, seats));
   }
 
-  async delete(id: string): Promise<void> {
-    if (!(await this.events.delete(id))) throw new NotFoundError('Event not found');
+  /**
+   * Refused while people hold tickets for a coming event: only they may cancel
+   * their bookings, and their tickets must not vanish without them knowing.
+   */
+  delete(id: string): Promise<void> {
+    return this.inTransaction(async ({ events, bookings }) => {
+      const event = assertFound(await events.findByIdForUpdate(id));
+      const now = this.now();
+
+      if (event.startsAt > now && (await bookings.existConfirmedFor(id))) {
+        throw new ConflictError(
+          'EVENT_HAS_BOOKINGS',
+          'This event cannot be deleted while people hold tickets for it',
+        );
+      }
+      await events.delete(id, now);
+    });
   }
 
   private assertInFuture(startsAt: Date): void {

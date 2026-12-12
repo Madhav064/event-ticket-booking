@@ -1,10 +1,12 @@
+import type { Event } from '../../db/schema.js';
 import type { InTransaction } from '../../db/transactions.js';
 import type { Clock } from '../../shared/clock.js';
-import { ConflictError, NotFoundError } from '../../shared/errors.js';
-import type { BookingWithEvent } from './booking.repository.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../shared/errors.js';
+import type { BookingRepository, BookingWithEvent } from './booking.repository.js';
 
 export class BookingService {
   constructor(
+    private readonly bookings: BookingRepository,
     private readonly inTransaction: InTransaction,
     private readonly now: Clock,
   ) {}
@@ -21,9 +23,7 @@ export class BookingService {
       const now = this.now();
 
       if (!event) throw new NotFoundError('Event not found');
-      if (event.startsAt <= now) {
-        throw new ConflictError('EVENT_STARTED', 'This event has already started');
-      }
+      assertNotStarted(event, now);
       if (tickets > event.seatsAvailable) {
         throw new ConflictError('NOT_ENOUGH_SEATS', describeSeatsLeft(event.seatsAvailable));
       }
@@ -39,6 +39,40 @@ export class BookingService {
       return { ...booking, event: updatedEvent! };
     });
   }
+
+  listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookings.findByUser(userId);
+  }
+
+  /** Cancels a booking and puts its tickets back on sale. */
+  cancel(userId: string, bookingId: string): Promise<BookingWithEvent> {
+    return this.inTransaction(async ({ events, bookings }) => {
+      const booking = await bookings.findByIdForUpdate(bookingId);
+
+      if (!booking) throw new NotFoundError('Booking not found');
+      if (booking.userId !== userId) {
+        throw new ForbiddenError('Only the person who made a booking can cancel it');
+      }
+      if (booking.status === 'cancelled') {
+        throw new ConflictError('ALREADY_CANCELLED', 'This booking is already cancelled');
+      }
+
+      // An event with tickets out can only have been deleted after it started.
+      const event = await events.findByIdForUpdate(booking.eventId);
+      if (!event) throw eventStarted();
+      assertNotStarted(event, this.now());
+
+      await bookings.markCancelled(booking.id);
+      const updatedEvent = await events.adjustSeats(event.id, booking.tickets);
+      return { ...booking, status: 'cancelled', event: updatedEvent! };
+    });
+  }
+}
+
+const eventStarted = () => new ConflictError('EVENT_STARTED', 'This event has already started');
+
+function assertNotStarted(event: Event, now: Date): void {
+  if (event.startsAt <= now) throw eventStarted();
 }
 
 function describeSeatsLeft(seats: number): string {
