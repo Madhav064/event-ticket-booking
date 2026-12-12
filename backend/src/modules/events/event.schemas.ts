@@ -24,7 +24,7 @@ const category = z.enum(
   `Category must be one of: ${eventCategory.enumValues.join(', ')}`,
 );
 
-export const createEventSchema = z.object({
+const eventDetails = {
   code: requiredText('Event code', 20)
     .toUpperCase()
     .regex(/^[A-Z0-9-]+$/, 'Event code can only contain letters, numbers and hyphens'),
@@ -37,6 +37,10 @@ export const createEventSchema = z.object({
     .min(0, 'Price cannot be negative')
     .max(MAX_PRICE_IN_RUPEES, 'Price is too high')
     .refine(hasAtMostTwoDecimals, 'Price can have at most two decimal places'),
+};
+
+export const createEventSchema = z.object({
+  ...eventDetails,
   seatsAvailable: z
     .int('Seats must be a whole number')
     .min(0, 'Seats cannot be negative')
@@ -44,6 +48,31 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+/**
+ * Accepts any subset of the details. Seats are refused, not ignored: an admin
+ * saving a form opened before the latest bookings would otherwise put those
+ * sold seats back on sale.
+ */
+export const updateEventSchema = z
+  .object({
+    ...eventDetails,
+    seatsAvailable: z.undefined('Seats cannot be edited here. Use POST /api/events/:id/add-seats'),
+  })
+  .partial()
+  .refine((changes) => Object.values(changes).some((value) => value !== undefined), {
+    error: 'Send at least one field to update',
+    when: ({ issues }) => issues.length === 0,
+  });
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .int('Seats must be a whole number')
+    .min(1, 'Add at least one seat')
+    .max(MAX_SEATS, 'That is more seats than an event can have'),
+});
 
 /** A search form submits its empty inputs too; `?name=` means "no name filter". */
 const optionalFilter = <Schema extends z.ZodType>(schema: Schema) =>

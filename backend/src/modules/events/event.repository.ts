@@ -1,10 +1,11 @@
-import { and, asc, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, ilike, lte, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { events, type Event, type EventCategory } from '../../db/schema.js';
 import { ConflictError } from '../../shared/errors.js';
 
 export type NewEvent = Omit<Event, 'id' | 'createdAt'>;
+export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable'>>;
 
 export interface EventFilters {
   name?: string;
@@ -20,18 +21,41 @@ export class EventRepository {
   constructor(private readonly db: Database) {}
 
   async create(newEvent: NewEvent): Promise<Event> {
-    try {
-      const [event] = await this.db.insert(events).values(newEvent).returning();
-      return event!;
-    } catch (error) {
-      if (isUniqueViolation(error, 'events_code_unique')) {
-        throw new ConflictError(
-          'EVENT_CODE_TAKEN',
-          `Event code ${newEvent.code} is already in use`,
-        );
-      }
-      throw error;
-    }
+    const [event] = await this.db
+      .insert(events)
+      .values(newEvent)
+      .returning()
+      .catch(explainTakenCode(newEvent.code));
+    return event!;
+  }
+
+  findById(id: string): Promise<Event | undefined> {
+    return this.db.query.events.findFirst({ where: eq(events.id, id) });
+  }
+
+  async update(id: string, changes: EventChanges): Promise<Event | undefined> {
+    const [event] = await this.db
+      .update(events)
+      .set(changes)
+      .where(eq(events.id, id))
+      .returning()
+      .catch(explainTakenCode(changes.code));
+    return event;
+  }
+
+  /** Adds in SQL instead of read-then-write, so simultaneous changes all count. */
+  async addSeats(id: string, seats: number): Promise<Event | undefined> {
+    const [event] = await this.db
+      .update(events)
+      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${seats}` })
+      .where(eq(events.id, id))
+      .returning();
+    return event;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const deleted = await this.db.delete(events).where(eq(events.id, id)).returning();
+    return deleted.length > 0;
   }
 
   findStartingAfter(moment: Date): Promise<Event[]> {
@@ -61,6 +85,16 @@ export class EventRepository {
       .orderBy(asc(events.startsAt), asc(events.code));
   }
 }
+
+/** Turns the unique index's complaint into an error the client can act on. */
+const explainTakenCode =
+  (code: string | undefined) =>
+  (error: unknown): never => {
+    if (isUniqueViolation(error, 'events_code_unique')) {
+      throw new ConflictError('EVENT_CODE_TAKEN', `Event code ${code} is already in use`);
+    }
+    throw error;
+  };
 
 /** A LIKE pattern matching `text` anywhere, with its own % and _ taken literally. */
 const containing = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
