@@ -5,6 +5,9 @@
 Matinee is a full-stack app for finding events and booking tickets. Visitors register, search the
 programme, book and cancel. Admins run a box office where they add, edit, restock and delete events.
 
+**Live demo:** https://matinee-tickets.vercel.app. Log in with a [demo account](#run-it) or register your
+own. The demo data is shared, so please put back anything you change.
+
 ![The events page, where every event is a ticket coloured by category](docs/screenshots/events.png)
 
 **Stack:** Node.js, TypeScript, Express, PostgreSQL with Drizzle, React, Tailwind CSS, Vitest and
@@ -53,6 +56,11 @@ migrations.
 | `API_PORT`     | `4000`            | Port of the backend                                       |
 
 With `NODE_ENV=production` the backend refuses to start unless the first two are set.
+
+### The live demo
+
+Vercel serves the built frontend and runs the same Express app as one function ([`api/index.ts`](api/index.ts)),
+connected to a Supabase PostgreSQL database in the same region. Every push to `main` deploys it.
 
 ## Screenshots
 
