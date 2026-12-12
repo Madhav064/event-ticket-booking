@@ -6,10 +6,12 @@ import { EmptyState } from '../components/EmptyState';
 import { QueryState } from '../components/QueryState';
 import { ticketsLabel } from '../lib/format';
 import { useNow } from '../lib/use-now';
+import { usePageTitle } from '../lib/use-page-title';
 import { BookedTicket } from './BookedTicket';
 import { useCancelBooking, useMyBookings } from './booking-queries';
 
 export function BookingsPage() {
+  usePageTitle('My bookings');
   const bookings = useMyBookings();
   const now = useNow();
   const [toCancel, setToCancel] = useState<Booking>();

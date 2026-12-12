@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import type { EventItem } from '../api/types';
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
@@ -25,7 +26,14 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
               {ticketsLabel(booking.data.tickets)}, {describeTotal(booking.data.totalPrice)}.
             </p>
           </div>
-          <Button onClick={onClose}>Done</Button>
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/bookings" className="inline-flex min-h-11 items-center font-bold underline">
+              See my bookings
+            </Link>
+            <Button onClick={onClose} className="min-w-28">
+              Done
+            </Button>
+          </div>
         </div>
       ) : (
         <TicketCountForm

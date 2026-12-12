@@ -5,6 +5,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { QueryState } from '../components/QueryState';
 import { useNow } from '../lib/use-now';
+import { usePageTitle } from '../lib/use-page-title';
 import { AddSeatsDialog } from './AddSeatsDialog';
 import { useAllEvents, useDeleteEvent } from './admin-queries';
 import { EventFormDialog } from './EventFormDialog';
@@ -13,6 +14,7 @@ import { EventTable, type EventAction } from './EventTable';
 type OpenDialog = { action: 'add' } | { action: EventAction; event: EventItem };
 
 export function BoxOfficePage() {
+  usePageTitle('Box office');
   const events = useAllEvents();
   const now = useNow();
   const [dialog, setDialog] = useState<OpenDialog>();

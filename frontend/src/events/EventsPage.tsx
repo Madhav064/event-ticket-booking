@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { QueryState } from '../components/QueryState';
 import { useDebounced } from '../lib/use-debounced';
 import { useNow } from '../lib/use-now';
+import { usePageTitle } from '../lib/use-page-title';
 import { BookingDialog } from './BookingDialog';
 import { EventFilterForm } from './EventFilterForm';
 import { EventTicket } from './EventTicket';
@@ -15,6 +16,7 @@ import { useEvents } from './event-queries';
 const TYPING_PAUSE = 300;
 
 export function EventsPage() {
+  usePageTitle('Events');
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const settledParams = useDebounced(params.toString(), TYPING_PAUSE);

@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import { Ticket } from '../components/Ticket';
+import { usePageTitle } from '../lib/use-page-title';
 
 /** The frame around the login and registration forms: a ticket waiting to be filled in. */
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
+  usePageTitle(title);
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-4 py-10">
       <p className="mb-6 font-display text-6xl leading-none font-black uppercase sm:text-8xl">
