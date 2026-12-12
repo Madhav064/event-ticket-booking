@@ -52,7 +52,10 @@ export class EventRepository {
     return event;
   }
 
-  /** Adds (or, for a negative change, removes) seats. Done in SQL instead of read-then-write, so simultaneous changes all count. */
+  /**
+   * Adds seats, or removes them when `change` is negative. Done in SQL instead
+   * of read-then-write, so simultaneous changes all count.
+   */
   async adjustSeats(id: string, change: number): Promise<Event | undefined> {
     const [event] = await this.db
       .update(events)
