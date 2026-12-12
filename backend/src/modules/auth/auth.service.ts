@@ -7,6 +7,9 @@ import type { UserRepository } from './user.repository.js';
 
 const BCRYPT_ROUNDS = 10;
 
+/** A well-formed hash that belongs to nobody, compared when an email is unknown. */
+const NOBODYS_HASH = `$2b$${BCRYPT_ROUNDS}$${'.'.repeat(53)}`;
+
 export type PublicUser = Pick<User, 'id' | 'name' | 'email' | 'role'>;
 
 export interface Session {
@@ -28,8 +31,10 @@ export class AuthService {
 
   async login({ email, password }: LoginInput): Promise<Session> {
     const user = await this.users.findByEmail(email);
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      // One answer for both cases, so the API does not reveal who has an account.
+    // Always compare, and answer both cases alike. Otherwise the reply, or how long
+    // it takes, would reveal who has an account.
+    const isMatch = await bcrypt.compare(password, user?.passwordHash ?? NOBODYS_HASH);
+    if (!user || !isMatch) {
       throw new UnauthorizedError('INVALID_CREDENTIALS', 'Email or password is incorrect');
     }
     return this.startSession(user);
