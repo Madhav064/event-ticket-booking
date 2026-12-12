@@ -1,5 +1,7 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import type { Database } from '../src/db/client.js';
 import { setupTestApp } from './support/test-app.js';
 
 describe('application shell', () => {
@@ -32,5 +34,23 @@ describe('application shell', () => {
       code: 'VALIDATION_ERROR',
       message: 'Request body is not valid JSON',
     });
+  });
+
+  it('logs unexpected failures but tells the caller nothing about them', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = new Error('connection to 10.0.0.5 refused');
+    const brokenDb = { query: { users: { findFirst: () => Promise.reject(failure) } } };
+    const app = createApp({ db: brokenDb as unknown as Database, jwtSecret: 'test-secret' });
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'ada@example.com', password: 'whatever' });
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({
+      error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side' },
+    });
+    expect(log).toHaveBeenCalledWith(failure);
+    log.mockRestore();
   });
 });

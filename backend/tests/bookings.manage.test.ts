@@ -181,6 +181,14 @@ describe('managing bookings', () => {
       expect((await myBookings())[0].status).toBe('confirmed');
     });
 
+    it('still refuses to cancel a booking for a past event that was deleted', async () => {
+      const booking = await book(2);
+      context.clock.travelTo('2030-07-02T00:00:00Z');
+      await removeEvent();
+
+      expect((await cancel(booking.id)).body.error.code).toBe('EVENT_STARTED');
+    });
+
     it('closes the event to every later request', async () => {
       await removeEvent();
 
