@@ -58,7 +58,7 @@ export function setupTestApp(): TestContext {
 
   beforeEach(async () => {
     context.clock.travelTo(NOW);
-    await connection.db.execute(sql`truncate table users cascade`);
+    await connection.db.execute(sql`truncate table users, events cascade`);
   });
 
   afterAll(() => connection.close());
