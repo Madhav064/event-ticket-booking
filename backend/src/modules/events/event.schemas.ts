@@ -12,7 +12,17 @@ const requiredText = (label: string, maxLength: number) =>
     .min(1, `${label} is required`)
     .max(maxLength, `${label} is too long`);
 
+const moment = (label: string) =>
+  z.iso
+    .datetime({ offset: true, error: `${label} must be ISO 8601 with a time zone` })
+    .transform((value) => new Date(value));
+
 const hasAtMostTwoDecimals = (value: number) => Math.abs(value * 100 - toPaise(value)) < 1e-6;
+
+const category = z.enum(
+  eventCategory.enumValues,
+  `Category must be one of: ${eventCategory.enumValues.join(', ')}`,
+);
 
 export const createEventSchema = z.object({
   code: requiredText('Event code', 20)
@@ -20,13 +30,8 @@ export const createEventSchema = z.object({
     .regex(/^[A-Z0-9-]+$/, 'Event code can only contain letters, numbers and hyphens'),
   name: requiredText('Name', 150),
   venue: requiredText('Venue', 150),
-  category: z.enum(
-    eventCategory.enumValues,
-    `Category must be one of: ${eventCategory.enumValues.join(', ')}`,
-  ),
-  startsAt: z.iso
-    .datetime({ offset: true, error: 'Date and time must be ISO 8601 with a time zone' })
-    .transform((value) => new Date(value)),
+  category,
+  startsAt: moment('Date and time'),
   price: z
     .number('Price must be a number')
     .min(0, 'Price cannot be negative')
@@ -39,3 +44,39 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+/** A search form submits its empty inputs too; `?name=` means "no name filter". */
+const optionalFilter = <Schema extends z.ZodType>(schema: Schema) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const priceFilter = (label: string) =>
+  optionalFilter(
+    z
+      .string(`${label} must be a number`)
+      .transform(Number)
+      .pipe(z.number(`${label} must be a number`).min(0, `${label} cannot be negative`))
+      // No event costs more, and larger numbers would overflow the integer column.
+      .transform((value) => Math.min(value, MAX_PRICE_IN_RUPEES)),
+  );
+
+export const searchEventsSchema = z
+  .object({
+    name: optionalFilter(z.string('Name can only be given once').trim()),
+    venue: optionalFilter(z.string('Venue can only be given once').trim()),
+    category: optionalFilter(category),
+    from: optionalFilter(moment('Start of the date range')),
+    to: optionalFilter(moment('End of the date range')),
+    minPrice: priceFilter('Minimum price'),
+    maxPrice: priceFilter('Maximum price'),
+  })
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    path: ['from'],
+    error: 'The date range ends before it starts',
+  })
+  .refine(
+    ({ minPrice, maxPrice }) =>
+      minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+    { path: ['minPrice'], error: 'Minimum price is higher than maximum price' },
+  );
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;

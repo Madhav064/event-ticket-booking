@@ -102,6 +102,10 @@ describe('reading events', () => {
       expect(names(response)).toHaveLength(3);
     });
 
+    it('accepts a highest price beyond what any event can cost', async () => {
+      expect(names(await get('/api/events/search?maxPrice=999999999999'))).toHaveLength(3);
+    });
+
     it.each(['%25', '_'])('treats the wildcard %s as ordinary text', async (character) => {
       expect((await get(`/api/events/search?name=${character}`)).body).toEqual([]);
     });
@@ -117,7 +121,11 @@ describe('reading events', () => {
       ['a price that is not a number', 'minPrice=cheap', 'minPrice'],
       ['a date that is not a date', 'from=soon', 'from'],
       ['a price range that is back to front', 'minPrice=500&maxPrice=100', 'minPrice'],
-      ['a date range that is back to front', 'from=2030-07-01T00:00Z&to=2030-06-01T00:00Z', 'from'],
+      [
+        'a date range that is back to front',
+        'from=2030-07-01T00:00:00Z&to=2030-06-01T00:00:00Z',
+        'from',
+      ],
       ['a repeated filter', 'name=a&name=b', 'name'],
     ])('rejects %s', async (_case, query, field) => {
       const response = await get(`/api/events/search?${query}`);

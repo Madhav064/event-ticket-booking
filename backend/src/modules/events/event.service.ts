@@ -3,7 +3,7 @@ import type { Clock } from '../../shared/clock.js';
 import { ValidationError } from '../../shared/errors.js';
 import { toPaise } from '../../shared/money.js';
 import type { EventRepository } from './event.repository.js';
-import type { CreateEventInput } from './event.schemas.js';
+import type { CreateEventInput, SearchEventsInput } from './event.schemas.js';
 
 export class EventService {
   constructor(
@@ -14,6 +14,19 @@ export class EventService {
   create({ price, ...details }: CreateEventInput): Promise<Event> {
     this.assertInFuture(details.startsAt);
     return this.events.create({ ...details, priceInPaise: toPaise(price) });
+  }
+
+  listUpcoming(): Promise<Event[]> {
+    return this.events.findStartingAfter(this.now());
+  }
+
+  /** Searches every event, past ones included; callers narrow it with a date range. */
+  search({ minPrice, maxPrice, ...filters }: SearchEventsInput): Promise<Event[]> {
+    return this.events.search({
+      ...filters,
+      minPriceInPaise: minPrice === undefined ? undefined : toPaise(minPrice),
+      maxPriceInPaise: maxPrice === undefined ? undefined : toPaise(maxPrice),
+    });
   }
 
   private assertInFuture(startsAt: Date): void {
