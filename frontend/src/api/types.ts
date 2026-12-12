@@ -29,6 +29,11 @@ export interface EventItem {
 export type EventDetails = Omit<EventItem, 'id' | 'seatsAvailable'>;
 export type NewEvent = Omit<EventItem, 'id'>;
 
+/** Query parameters of the search endpoint. */
+export type EventSearch = Partial<
+  Record<'name' | 'venue' | 'category' | 'from' | 'to' | 'minPrice' | 'maxPrice', string>
+>;
+
 export interface Booking {
   id: string;
   event: EventItem;

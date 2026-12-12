@@ -1,9 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../auth/auth-context';
+import { hasFilters, toSearch, type EventFilters } from './event-filters';
 
-export function useEvents() {
+export function useEvents(filters: EventFilters) {
   const api = useApi();
-  return useQuery({ queryKey: ['events'], queryFn: api.listUpcomingEvents });
+  return useQuery({
+    queryKey: ['events', filters],
+    queryFn: () =>
+      hasFilters(filters)
+        ? api.searchEvents(toSearch(filters, new Date()))
+        : api.listUpcomingEvents(),
+    // Keep the old results on screen while the next ones load.
+    placeholderData: keepPreviousData,
+  });
 }
 
 /**
