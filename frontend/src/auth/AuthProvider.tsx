@@ -2,19 +2,19 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { createApiClient } from '../api/client';
 import type { Session } from '../api/types';
-import { AuthContext } from './auth-context';
+import { AuthContext, type Auth } from './auth-context';
 import { readSession, writeSession } from './session-storage';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [session, setSession] = useState(readSession);
-  const [sessionEnded, setSessionEnded] = useState(false);
+  const [endedBy, setEndedBy] = useState<Auth['endedBy']>();
 
   const changeSession = useCallback(
-    (next: Session | undefined) => {
+    (next: Session | undefined, by?: Auth['endedBy']) => {
       writeSession(next);
       setSession(next);
-      setSessionEnded(false);
+      setEndedBy(by);
       // The next person to log in must never see this one's cached bookings.
       queryClient.clear();
     },
@@ -26,16 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user,
       api: createApiClient({
         token: session?.token,
-        onSessionEnded: () => {
-          changeSession(undefined);
-          setSessionEnded(true);
-        },
+        onSessionEnded: () => changeSession(undefined, 'server'),
       }),
-      sessionEnded,
-      logIn: changeSession,
-      logOut: () => changeSession(undefined),
+      endedBy,
+      logIn: (next: Session) => changeSession(next),
+      logOut: () => changeSession(undefined, 'user'),
     }),
-    [session, sessionEnded, changeSession],
+    [session, endedBy, changeSession],
   );
 
   return <AuthContext value={auth}>{children}</AuthContext>;

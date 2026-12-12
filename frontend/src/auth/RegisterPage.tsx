@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { fieldErrorsOf, formErrorOf } from '../api/api-error';
 import type { Registration } from '../api/types';
 import { Button } from '../components/Button';
@@ -12,6 +12,7 @@ import { useAuth } from './auth-context';
 
 export function RegisterPage() {
   const { api, logIn } = useAuth();
+  const { state } = useLocation();
   const register = useMutation({ mutationFn: api.register, onSuccess: logIn });
   const errors = fieldErrorsOf(register.error);
 
@@ -49,7 +50,7 @@ export function RegisterPage() {
         </Button>
         <p>
           Already registered?{' '}
-          <Link to="/login" className="font-bold underline">
+          <Link to="/login" state={state} className="font-bold underline">
             Log in
           </Link>
         </p>

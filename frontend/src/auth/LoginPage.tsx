@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { Credentials } from '../api/types';
 import { Button } from '../components/Button';
 import { ErrorMessage } from '../components/ErrorMessage';
@@ -10,7 +10,8 @@ import { AuthCard } from './AuthCard';
 import { useAuth } from './auth-context';
 
 export function LoginPage() {
-  const { api, logIn, sessionEnded } = useAuth();
+  const { api, logIn, endedBy } = useAuth();
+  const { state } = useLocation();
   const login = useMutation({ mutationFn: api.login, onSuccess: logIn });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -22,7 +23,7 @@ export function LoginPage() {
   return (
     <AuthCard title="Log in">
       <form onSubmit={submit} className="grid gap-4">
-        {sessionEnded && <p role="status">Your session has ended. Log in again.</p>}
+        {endedBy === 'server' && <p role="status">Your session has ended. Log in again.</p>}
         <ErrorMessage error={login.error} />
         <Field label="Email" name="email" type="email" autoComplete="username" required />
         <Field
@@ -37,7 +38,7 @@ export function LoginPage() {
         </Button>
         <p>
           New here?{' '}
-          <Link to="/register" className="font-bold underline">
+          <Link to="/register" state={state} className="font-bold underline">
             Create an account
           </Link>
         </p>

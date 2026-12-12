@@ -6,8 +6,8 @@ export interface Auth {
   user: User | undefined;
   /** Talks to the backend as the current user. */
   api: ApiClient;
-  /** True when the server ended the session, rather than the user logging out. */
-  sessionEnded: boolean;
+  /** Who ended the last session: the user by logging out, or the server by refusing the token. */
+  endedBy: 'user' | 'server' | undefined;
   logIn: (session: Session) => void;
   logOut: () => void;
 }
