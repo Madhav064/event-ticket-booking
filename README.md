@@ -5,8 +5,9 @@
 Matinee is a full-stack app for finding events and booking tickets. Visitors register, search the
 programme, book and cancel. Admins run a box office where they add, edit, restock and delete events.
 
-**Live demo:** https://matinee-tickets.vercel.app. Log in with a [demo account](#run-it) or register your
-own. The demo data is shared, so please put back anything you change.
+**Live demo:** https://matinee-tickets.vercel.app. Choose "Try as user" or "Try as admin" to look around
+with one click, or register your own account. The demo data is shared, so please put back anything you
+change.
 
 ![The events page, where every event is a ticket coloured by category](docs/screenshots/events.png)
 
@@ -60,7 +61,8 @@ With `NODE_ENV=production` the backend refuses to start unless the first two are
 ### The live demo
 
 Vercel serves the built frontend and runs the same Express app as one function ([`api/index.ts`](api/index.ts)),
-connected to a Supabase PostgreSQL database in the same region. Every push to `main` deploys it.
+connected to a Supabase PostgreSQL database in the same region. Every push to `main` deploys it. The
+build sets `VITE_DEMO_LOGINS=true`, which adds the one-click demo logins to the login page.
 
 ## Screenshots
 
@@ -128,6 +130,8 @@ Every error has the same shape. `details` appears for validation errors and name
 | 403    | Logged in, but not allowed                                                            |
 | 404    | No such event or booking                                                              |
 | 409    | The rules forbid it: code taken, not enough seats, already started, already cancelled |
+| 413    | The request body is too large                                                         |
+| 415    | The request body is not in an encoding the API can read                               |
 
 ## How the business rules are enforced
 
@@ -179,12 +183,12 @@ npm run test:report   # runs everything and rewrites docs/test-report.md
 npm run screenshots   # retakes the pictures above
 ```
 
-**[Read the test report](docs/test-report.md):** 179 tests, with 98% line coverage on the backend and
+**[Read the test report](docs/test-report.md):** 199 tests, with 98% line coverage on the backend and
 99% on the frontend.
 
-- **Backend:** 128 tests, nearly all of them sending real HTTP requests to the app on a real
+- **Backend:** 135 tests, nearly all of them sending real HTTP requests to the app on a real
   PostgreSQL. There are no mocked repositories, so constraints, locks and migrations are tested too.
-- **Frontend:** 49 tests that use the app the way a person does, by label and role, with the network
+- **Frontend:** 62 tests that use the app the way a person does, by label and role, with the network
   stubbed.
 - **Browser:** 2 journeys through the real frontend and backend together.
 
@@ -230,6 +234,8 @@ tool.
   each feature it wrote tests, ran them to see them fail, committed, and only then implemented.
 - **Design.** It proposed the idea of showing every event as a printed ticket and built it.
 - **Checking.** It ran the app in a real browser, took the screenshots and set up CI.
+- **Reviewing.** Once everything worked, I asked it to review the whole project and propose changes before
+  making any. It proposed ten, and I chose five.
 - **Documentation.** It drafted this README, including this section.
 
 I decided what it was allowed to do outside my computer: publish the repository, deploy a live demo,
@@ -237,12 +243,14 @@ and credit AI in the commits as the brief asks.
 
 ### How it affected the work
 
-- **Tests first made AI output checkable.** Each claim of "done" came with a test that had failed
-  before. In one case the agent removed the database lock on purpose, to prove that the test for
+- **Tests first made AI output checkable.** Most features and fixes started with a test that failed. In
+  one case the agent removed the database lock on purpose, to prove that the test for
   simultaneous bookings really catches overselling.
 - **Running the app found what unit tests missed.** Every test passed while the app could not log in:
   the backend and the frontend had picked the same port. It only showed up in the browser.
 - **The agent's own tests had mistakes too.** One used an invalid date, and one assumed a date format
   that differs between Node versions. A failing test is not automatically right.
+- **Passing tests did not mean finished.** The review found requests that crashed with a 500 error and a
+  login that revealed, by how long it took, which emails had an account. All tests passed at the time.
 - **Speed moves the work to review.** A whole application in a day is a lot of code to understand, and
   being able to explain it is my responsibility, not the tool's.
