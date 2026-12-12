@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { users, type User } from '../../db/schema.js';
@@ -22,5 +23,11 @@ export class UserRepository {
       }
       throw error;
     }
+  }
+
+  findByEmail(email: string): Promise<User | undefined> {
+    return this.db.query.users.findFirst({
+      where: sql`lower(${users.email}) = ${email.toLowerCase()}`,
+    });
   }
 }

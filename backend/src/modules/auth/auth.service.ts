@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import type { User } from '../../db/schema.js';
-import type { RegisterInput } from './auth.schemas.js';
+import { UnauthorizedError } from '../../shared/errors.js';
+import type { LoginInput, RegisterInput } from './auth.schemas.js';
 import type { TokenService } from './token.service.js';
 import type { UserRepository } from './user.repository.js';
 
@@ -22,6 +23,15 @@ export class AuthService {
   async register({ name, email, password }: RegisterInput): Promise<Session> {
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const user = await this.users.create({ name, email, passwordHash });
+    return this.startSession(user);
+  }
+
+  async login({ email, password }: LoginInput): Promise<Session> {
+    const user = await this.users.findByEmail(email);
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      // One answer for both cases, so the API does not reveal who has an account.
+      throw new UnauthorizedError('INVALID_CREDENTIALS', 'Email or password is incorrect');
+    }
     return this.startSession(user);
   }
 
