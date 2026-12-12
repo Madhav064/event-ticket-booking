@@ -121,7 +121,7 @@ export function EventFormDialog({ event, onClose }: EventFormDialogProps) {
         )}
         <div className="flex justify-end gap-3 sm:col-span-2">
           <Button look="secondary" onClick={onClose}>
-            Not now
+            Cancel
           </Button>
           <Button type="submit" disabled={save.isPending}>
             {event ? 'Save changes' : 'Add event'}

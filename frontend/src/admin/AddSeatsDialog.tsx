@@ -34,7 +34,7 @@ export function AddSeatsDialog({ event, onClose }: { event: EventItem; onClose: 
         />
         <div className="flex justify-end gap-3">
           <Button look="secondary" onClick={onClose}>
-            Not now
+            Cancel
           </Button>
           <Button type="submit" disabled={addSeats.isPending}>
             Add seats
