@@ -1,5 +1,14 @@
 import { ApiError } from './api-error';
-import type { Booking, Credentials, EventItem, EventSearch, Registration, Session } from './types';
+import type {
+  Booking,
+  Credentials,
+  EventDetails,
+  EventItem,
+  EventSearch,
+  NewEvent,
+  Registration,
+  Session,
+} from './types';
 
 interface ClientOptions {
   token?: string;
@@ -34,6 +43,12 @@ export function createApiClient({ token, onSessionEnded }: ClientOptions) {
     listUpcomingEvents: () => send<EventItem[]>('GET', '/events'),
     searchEvents: (search: EventSearch) =>
       send<EventItem[]>('GET', `/events/search?${new URLSearchParams(search)}`),
+    createEvent: (event: NewEvent) => send<EventItem>('POST', '/events', event),
+    updateEvent: (eventId: string, details: EventDetails) =>
+      send<EventItem>('PUT', `/events/${eventId}`, details),
+    deleteEvent: (eventId: string) => send<void>('DELETE', `/events/${eventId}`),
+    addSeats: (eventId: string, seats: number) =>
+      send<EventItem>('POST', `/events/${eventId}/add-seats`, { seats }),
     bookTickets: (eventId: string, tickets: number) =>
       send<Booking>('POST', `/events/${eventId}/book`, { tickets }),
     listMyBookings: () => send<Booking[]>('GET', '/bookings/me'),

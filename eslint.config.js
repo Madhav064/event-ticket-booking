@@ -9,7 +9,10 @@ export default tseslint.config(
   { files: ['frontend/**'], ...reactHooks.configs.flat.recommended },
   {
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
 );

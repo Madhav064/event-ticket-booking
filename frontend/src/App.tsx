@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
+import { BoxOfficePage } from './admin/BoxOfficePage';
 import { ApiError } from './api/api-error';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAdmin, RequireUser, RequireVisitor } from './auth/guards';
@@ -38,7 +39,7 @@ export function App() {
               <Route index element={<EventsPage />} />
               <Route path="/bookings" element={<BookingsPage />} />
               <Route element={<RequireAdmin />}>
-                <Route path="/admin" element={null} />
+                <Route path="/admin" element={<BoxOfficePage />} />
               </Route>
             </Route>
           </Route>

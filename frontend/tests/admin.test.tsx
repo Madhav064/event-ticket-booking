@@ -10,7 +10,7 @@ const showEvents = (...events: EventItem[]) =>
   server.use(http.get('/api/events/search', () => HttpResponse.json(events)));
 const row = async (name: string | RegExp) => within(await screen.findByRole('row', { name }));
 const dialog = (name: string) => within(screen.getByRole('dialog', { name }));
-const existing = makeEvent({ startsAt: '2090-07-01T14:00:00.000Z' });
+const existing = makeEvent({ startsAt: '2090-07-01T14:00:27.000Z' });
 
 describe('the box office', () => {
   it('lists every event, past ones included, with its sales figures', async () => {
