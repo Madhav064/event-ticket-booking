@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react';
+import { Ticket } from '../components/Ticket';
+
+/** The frame around the login and registration forms: a ticket waiting to be filled in. */
+export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-4 py-10">
+      <p className="mb-6 font-display text-6xl leading-none font-black uppercase sm:text-8xl">
+        Matinee
+      </p>
+      <Ticket
+        as="div"
+        stock="bg-comedy"
+        stub={
+          <p className="flex h-full items-center justify-center font-display text-4xl leading-none font-black uppercase sm:rotate-180 sm:text-7xl sm:[writing-mode:vertical-rl]">
+            Admit one
+          </p>
+        }
+      >
+        <h1 className="mb-5 text-2xl font-bold">{title}</h1>
+        {children}
+      </Ticket>
+    </main>
+  );
+}

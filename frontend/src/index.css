@@ -37,3 +37,60 @@
     cursor: pointer;
   }
 }
+
+/*
+ * The ticket. Body and stub each have two corners bitten out where they meet,
+ * which together make the round notches at both ends of the perforation.
+ */
+@layer components {
+  .ticket {
+    --notch: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 1px 0 rgb(23 22 29 / 0.25));
+  }
+
+  .ticket-body,
+  .ticket-stub {
+    padding: 1.25rem;
+    mask:
+      radial-gradient(circle var(--notch) at var(--bite-1), #0000 96%, #000),
+      radial-gradient(circle var(--notch) at var(--bite-2), #0000 96%, #000);
+    mask-composite: intersect;
+  }
+
+  .ticket-body {
+    --bite-1: 0 100%;
+    --bite-2: 100% 100%;
+    flex: 1;
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+
+  .ticket-stub {
+    --bite-1: 0 0;
+    --bite-2: 100% 0;
+    border-radius: 0 0 0.5rem 0.5rem;
+    border-top: 2px dashed rgb(23 22 29 / 0.55);
+  }
+
+  @media (width >= 40rem) {
+    .ticket {
+      flex-direction: row;
+    }
+
+    .ticket-body {
+      --bite-1: 100% 0;
+      --bite-2: 100% 100%;
+      border-radius: 0.5rem 0 0 0.5rem;
+    }
+
+    .ticket-stub {
+      --bite-1: 0 0;
+      --bite-2: 0 100%;
+      width: 11rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      border-top: none;
+      border-left: 2px dashed rgb(23 22 29 / 0.55);
+    }
+  }
+}

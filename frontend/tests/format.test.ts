@@ -13,7 +13,8 @@ describe('formatting', () => {
   });
 
   it("shows dates and times in the visitor's own time zone", () => {
-    expect(formatDate('2030-07-01T14:00:00.000Z')).toBe('Mon, 1 Jul 2030');
+    // Runtimes disagree on the comma before the year.
+    expect(formatDate('2030-07-01T14:00:00.000Z')).toMatch(/^Mon, 1 Jul,? 2030$/);
     expect(formatTime('2030-07-01T14:00:00.000Z')).toBe('7:30 pm');
   });
 

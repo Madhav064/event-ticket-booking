@@ -1,0 +1,23 @@
+import { createContext, use } from 'react';
+import type { ApiClient } from '../api/client';
+import type { Session, User } from '../api/types';
+
+export interface Auth {
+  user: User | undefined;
+  /** Talks to the backend as the current user. */
+  api: ApiClient;
+  /** True when the server ended the session, rather than the user logging out. */
+  sessionEnded: boolean;
+  logIn: (session: Session) => void;
+  logOut: () => void;
+}
+
+export const AuthContext = createContext<Auth | undefined>(undefined);
+
+export function useAuth(): Auth {
+  const auth = use(AuthContext);
+  if (!auth) throw new Error('useAuth must be used inside AuthProvider');
+  return auth;
+}
+
+export const useApi = (): ApiClient => useAuth().api;
