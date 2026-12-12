@@ -2,7 +2,7 @@ import { loadConfig } from '../../config.js';
 import { connect } from '../client.js';
 import { DEMO_ADMIN, DEMO_USER, seed } from '../seed.js';
 
-const connection = connect(loadConfig(process.env).databaseUrl);
+const connection = await connect(loadConfig(process.env).databaseUrl);
 await connection.migrate();
 await seed(connection.db, new Date());
 await connection.close();

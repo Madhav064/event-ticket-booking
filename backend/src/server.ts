@@ -3,7 +3,7 @@ import { loadConfig } from './config.js';
 import { connect } from './db/client.js';
 
 const { port, databaseUrl, jwtSecret } = loadConfig(process.env);
-const connection = connect(databaseUrl);
+const connection = await connect(databaseUrl);
 await connection.migrate();
 
 const server = createApp({ db: connection.db, jwtSecret }).listen(port, () => {

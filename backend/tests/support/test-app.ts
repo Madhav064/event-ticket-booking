@@ -50,7 +50,7 @@ export function setupTestApp(): TestContext {
   let connection: DatabaseConnection;
 
   beforeAll(async () => {
-    connection = connect(process.env.TEST_DATABASE_URL || 'memory://');
+    connection = await connect(process.env.TEST_DATABASE_URL || 'memory://');
     await connection.migrate();
     context.db = connection.db;
     context.app = createApp({ db: connection.db, jwtSecret: JWT_SECRET, now: context.clock.now });
