@@ -7,9 +7,12 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { UserRepository } from './modules/auth/user.repository.js';
+import { bookTicketsRoute } from './modules/bookings/booking.routes.js';
+import { BookingService } from './modules/bookings/booking.service.js';
 import { EventRepository } from './modules/events/event.repository.js';
 import { eventRoutes } from './modules/events/event.routes.js';
 import { EventService } from './modules/events/event.service.js';
+import { transactionsOn } from './db/transactions.js';
 import { systemClock, type Clock } from './shared/clock.js';
 
 export interface AppDependencies {
@@ -24,6 +27,7 @@ export function createApp({ db, jwtSecret, now = systemClock }: AppDependencies)
   const auth = new AuthService(new UserRepository(db), tokens);
 
   const events = new EventService(new EventRepository(db), now);
+  const bookings = new BookingService(transactionsOn(db), now);
 
   const app = express();
 
@@ -34,7 +38,7 @@ export function createApp({ db, jwtSecret, now = systemClock }: AppDependencies)
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', authRoutes(auth));
-  app.use('/api/events', authenticate(tokens), eventRoutes(events));
+  app.use('/api/events', authenticate(tokens), eventRoutes(events), bookTicketsRoute(bookings));
 
   app.use(unknownRoute);
   app.use(errorHandler);

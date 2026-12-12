@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   check,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -56,7 +58,33 @@ export const events = pgTable(
   ],
 );
 
+export const bookingStatus = pgEnum('booking_status', ['confirmed', 'cancelled']);
+
+export const bookings = pgTable(
+  'bookings',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id),
+    tickets: integer().notNull(),
+    // Fixed when booking, so later price changes never alter what was paid.
+    totalPriceInPaise: bigint('total_price_in_paise', { mode: 'number' }).notNull(),
+    status: bookingStatus().notNull().default('confirmed'),
+    bookedAt: timestamp('booked_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('bookings_user_id_index').on(table.userId, table.bookedAt),
+    index('bookings_event_id_index').on(table.eventId),
+    check('bookings_tickets_positive', sql`${table.tickets} > 0`),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type UserRole = User['role'];
 export type Event = typeof events.$inferSelect;
 export type EventCategory = Event['category'];
+export type Booking = typeof bookings.$inferSelect;

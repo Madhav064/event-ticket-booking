@@ -33,6 +33,15 @@ export class EventRepository {
     return this.db.query.events.findFirst({ where: eq(events.id, id) });
   }
 
+  /**
+   * Reads an event and locks its row until the transaction ends. Anyone else
+   * booking, cancelling or adding seats waits, then sees the latest numbers.
+   */
+  async findByIdForUpdate(id: string): Promise<Event | undefined> {
+    const [event] = await this.db.select().from(events).where(eq(events.id, id)).for('update');
+    return event;
+  }
+
   async update(id: string, changes: EventChanges): Promise<Event | undefined> {
     const [event] = await this.db
       .update(events)
