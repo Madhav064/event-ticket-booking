@@ -124,6 +124,23 @@ describe('booking tickets', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('leads from the confirmation to the bookings', async () => {
+    const { user, dialog } = await openDialog();
+    server.use(
+      http.post('/api/events/event-1/book', () =>
+        HttpResponse.json(makeBooking(), { status: 201 }),
+      ),
+      http.get('/api/bookings/me', () => HttpResponse.json([makeBooking()])),
+    );
+
+    await user.click(dialog.getByRole('button', { name: 'Book 1 ticket' }));
+    await user.click(await dialog.findByRole('link', { name: 'See my bookings' }));
+
+    expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeVisible();
+    expect(await ticket('Monsoon Static')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('explains a refusal and refreshes the seats when someone else was faster', async () => {
     const { user, dialog } = await openDialog();
     const error = { code: 'NOT_ENOUGH_SEATS', message: 'Only 1 seat is left' };
